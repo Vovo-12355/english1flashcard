@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Flashcards – Units 1–8</title>
+<style>
+:root{--ink:#203047;--accent:#3478a8;--bg:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{text-align:center;padding:22px 14px 10px}
+h1{font-size:clamp(22px,4vw,32px);margin:0 0 6px}
+.sub{color:#64748b;font-size:14px}
+main{width:min(680px,94vw);margin:12px auto 28px}
+.toolbar{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0}
+select,button{font:inherit;border:0;border-radius:12px;padding:10px 14px;cursor:pointer}
+select{background:white;border:1px solid #d5deea;color:var(--ink)}
+button{background:#e4edf6;color:#23445e;font-weight:650}
+button.primary{background:var(--accent);color:white}
+button:active{transform:scale(.98)}
+.counter{text-align:center;color:#64748b;font-size:14px;margin:7px}
+.scene{perspective:1200px;margin:12px auto}
+.card{height:min(58vh,420px);min-height:300px;position:relative;transform-style:preserve-3d;transition:transform .55s;cursor:pointer}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;box-shadow:0 14px 38px #2030471a;border:2px solid #e1e9f2}
+.front{background:linear-gradient(145deg,#fff,#eaf4ff)}
+.back{background:linear-gradient(145deg,#fff,#eaf8ef);transform:rotateY(180deg)}
+.unit{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase}
+.pic{font-size:clamp(72px,15vw,116px);line-height:1.3;margin:14px 0}
+.word{font-size:clamp(34px,8vw,52px);font-weight:850;letter-spacing:.3px}
+.meaning{font-size:clamp(27px,6vw,38px);font-weight:800;margin:14px 0}
+.phonics{font-size:21px;color:#3478a8;font-weight:750;margin:5px}
+.hint{font-size:13px;color:#718096;margin-top:20px}
+.sound{margin-top:18px;background:#fff;border:1px solid #cbd9e7;padding:12px 20px;border-radius:999px}
+.nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.progress{height:7px;background:#e1e8f0;border-radius:20px;overflow:hidden;margin:16px 8px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}
+.note{text-align:center;font-size:12px;color:#748094;line-height:1.5;margin:16px 10px}
+@media(max-height:650px){.card{height:300px;min-height:260px}.pic{font-size:65px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌟 English Vocabulary Flashcards</h1>
+  <div class="sub">Unit 1–8 · Chạm vào thẻ để lật · Nhấn 🔊 để nghe phát âm</div>
+</header>
+<main>
+  <div class="toolbar">
+    <label for="unit">Ôn theo:</label>
+    <select id="unit">
+      <option value="all">Tất cả Unit (32 từ)</option>
+      <option value="1">Unit 1 – Bb</option><option value="2">Unit 2 – Cc</option>
+      <option value="3">Unit 3 – Aa</option><option value="4">Unit 4 – Dd</option>
+      <option value="5">Unit 5 – Ii</option><option value="6">Unit 6 – Ee</option>
+      <option value="7">Unit 7 – Gg</option><option value="8">Unit 8 – Hh</option>
+    </select>
+    <button id="shuffle">🔀 Xáo trộn</button>
+  </div>
+  <div class="counter" id="counter"></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Chạm để lật thẻ">
+      <section class="face front">
+        <div class="unit" id="frontUnit"></div>
+        <div class="pic" id="pic"></div>
+        <div class="word" id="word"></div>
+        <button class="sound" id="soundFront" type="button">🔊 Nghe phát âm</button>
+        <div class="hint">Chạm vào thẻ để xem nghĩa tiếng Việt</div>
+      </section>
+      <section class="face back">
+        <div class="unit" id="backUnit"></div>
+        <div class="pic" id="backPic"></div>
+        <div class="meaning" id="meaning"></div>
+        <div class="phonics" id="phonics"></div>
+        <button class="sound" id="soundBack" type="button">🔊 Nghe lại từ tiếng Anh</button>
+        <div class="hint">Hãy đọc to từ tiếng Anh một lần nữa nhé!</div>
+      </section>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="prev">← Trước</button>
+    <button class="primary" id="flip">Lật thẻ ↻</button>
+    <button id="next">Tiếp →</button>
+  </div>
+  <div class="note">Âm thanh sử dụng giọng đọc tiếng Anh có sẵn trên thiết bị/trình duyệt. Nếu chưa nghe được, hãy thử mở file bằng Chrome hoặc Safari và bật âm lượng thiết bị.</div>
+</main>
+<script>
+const words = [
+["ball","quả bóng","Bb /b/","⚽",1],["bike","xe đạp","Bb /b/","🚲",1],["book","quyển sách","Bb /b/","📘",1],["Bill","tên riêng: Bill","Bb /b/","👦",1],
+["cake","bánh ngọt","Cc /k/","🎂",2],["car","ô tô","Cc /k/","🚗",2],["cat","con mèo","Cc /k/","🐱",2],["cup","cái cốc","Cc /k/","☕",2],
+["apple","quả táo","Aa /æ/","🍎",3],["bag","cái cặp","Aa /æ/","🎒",3],["can","lon/hộp","Aa /æ/","🥫",3],["hat","cái mũ","Aa /æ/","🧢",3],
+["desk","cái bàn","Dd /d/","🪑",4],["dog","con chó","Dd /d/","🐶",4],["door","cửa ra vào","Dd /d/","🚪",4],["duck","con vịt","Dd /d/","🦆",4],
+["chicken","thịt gà","Ii /ɪ/","🍗",5],["chips","khoai tây chiên","Ii /ɪ/","🍟",5],["fish","cá","Ii /ɪ/","🐟",5],["milk","sữa","Ii /ɪ/","🥛",5],
+["bell","cái chuông","Ee /e/","🔔",6],["pen","bút mực","Ee /e/","🖊️",6],["pencil","bút chì","Ee /e/","✏️",6],["red","màu đỏ","Ee /e/","🟥",6],
+["garden","khu vườn","Gg /g/","🌷",7],["gate","cổng","Gg /g/","🚧",7],["girl","bạn gái","Gg /g/","👧",7],["goat","con dê","Gg /g/","🐐",7],
+["hair","tóc","Hh /h/","💇",8],["hand","bàn tay","Hh /h/","✋",8],["head","cái đầu","Hh /h/","🙂",8],["horse","con ngựa","Hh /h/","🐴",8]
+];
+let deck=[...words], index=0;
+const $=id=>document.getElementById(id);
+function render(){
+ const [w,m,p,emoji,u]=deck[index];
+ $("frontUnit").textContent=$("backUnit").textContent="UNIT "+u;
+ $("pic").textContent=$("backPic").textContent=emoji;
+ $("word").textContent=w; $("meaning").textContent=m; $("phonics").textContent=p;
+ $("counter").textContent=`Thẻ ${index+1} / ${deck.length}`;
+ $("bar").style.width=((index+1)/deck.length*100)+"%";
+ $("card").classList.remove("flipped");
+}
+function flip(){ $("card").classList.toggle("flipped"); }
+function speak(){
+ if(!("speechSynthesis" in window)){alert("Trình duyệt này chưa hỗ trợ phát âm tự động. Hãy thử Chrome hoặc Safari.");return;}
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(deck[index][0]);
+ utterance.lang="en-US"; utterance.rate=.78; utterance.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.lang==="en-US")||voices.find(v=>v.lang.startsWith("en"));
+ if(voice) utterance.voice=voice;
+ speechSynthesis.speak(utterance);
+}
+$("card").addEventListener("click",e=>{if(!e.target.closest("button"))flip()});
+$("card").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
+$("flip").onclick=flip;
+$("prev").onclick=()=>{index=(index-1+deck.length)%deck.length;render()};
+$("next").onclick=()=>{index=(index+1)%deck.length;render()};
+$("soundFront").onclick=e=>{e.stopPropagation();speak()};
+$("soundBack").onclick=e=>{e.stopPropagation();speak()};
+$("unit").onchange=()=>{
+ const v=$("unit").value;
+ deck=v==="all"?[...words]:words.filter(x=>String(x[4])===v);
+ index=0;render();
+};
+$("shuffle").onclick=()=>{
+ for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ index=0;render();
+};
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
